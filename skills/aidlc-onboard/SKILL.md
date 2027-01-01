@@ -8,22 +8,25 @@ disable-model-invocation: true
 
 ## Purpose
 
-Give every later skill what it needs to work in this repo without guessing: the real commands, a baseline of what already passes or fails, where the risky code lives, a short map of the project, and the safety rules, wired into the assistant. Written once, refreshed when the project changes.
+Give every later skill what it needs to work in this repo without guessing: the real commands, a baseline of what already passes or fails, where the risky code lives, a short map of the project, and the safety rules, wired into the assistant. Written once, refreshed when the project changes, and updated when aidlc itself changes.
 
 ## When to use
 
 - First time aidlc is used in a repo, brownfield or greenfield.
 - `aidlc` reports that `.aidlc/aidlc-config.json` is missing.
 - Commands, structure or public contracts changed enough that the config or context is stale.
+- `aidlc-onboard update`: aidlc was updated and `aidlc` reports that the setup is behind. Adds only what's new.
 
 **Not for:** explaining the codebase to a human (use `aidlc-explain`) or writing project docs (use `aidlc-docs`).
 
 ## Inputs / prerequisites
 
-- A git repository. Run `git status --porcelain`; if it prints anything, ask the human to commit or stash first.
+- A git repository. Run `git status --porcelain`; if it prints anything, ask the human to commit or stash first. For `update`, only the files it will change need to be committed.
 - On a re-run: the existing `.aidlc/aidlc-config.json`, `.aidlc/context.md` and `.aidlcignore`. Update these files in place; keep the human's manual edits, and show a diff of every change.
 
 ## Steps
+
+For `aidlc-onboard update`, run only step 9. Otherwise run steps 1–8.
 
 ### 1. Detect the stack and commands
 
@@ -113,13 +116,27 @@ Show the human a summary: commands, baseline, contracts, high-risk paths, safety
 
 **Done when:** the human has confirmed and the files are written.
 
+### 9. Update an existing setup (`aidlc-onboard update` only)
+
+`version` in the config is the setup version: which setup changes this repo has had. It isn't the aidlc release number. The current one is in the template under Outputs.
+
+1. Read `version`; a missing or invalid value counts as 1. With no config, suggest a full `aidlc-onboard` and stop. If it's newer than the template's, tell the human to update their installed aidlc, and stop without changing anything.
+2. In [`references/setup-changes.md`](references/setup-changes.md), take every change from the versions after the repo's, plus Assistant wiring whatever the version. Drop the ones already in place.
+3. List the rest in one message: what each adds, and what declining means. Let the human take or decline each. If nothing is left, go to 5.
+4. Show the diff for the accepted changes and write it once the human confirms. Keep every value they didn't ask to change. Never add a safety rule without asking, since it may have been removed on purpose.
+5. Set `version` to the current one as the last edit, after every other file is written; include it in the diff. Declined changes count as handled. If the human stops partway, leave `version` as it was. If a safety hook refuses the config edit (some assistants can't ask from a hook), don't work around it: give the human the exact change to make, including `version`.
+
+Don't run the project's commands, and don't redo the baseline or risk map. End with what was added and declined, and say that teammates on another assistant can run `aidlc-onboard update` for their own wiring. Offer to commit as `chore(aidlc): update setup`; that's up to the user.
+
+**Done when:** each change is in place or declined and `version` is current, or you stopped and said why.
+
 ## Outputs
 
 `.aidlc/aidlc-config.json`:
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "commands": { "install": "", "build": "", "test": "", "testFocused": "", "lint": "", "typecheck": "", "run": "" },
   "loop": { "maxAttempts": 3 },
   "deploy": { "method": "pr", "command": "", "healthCheck": "" },
@@ -131,6 +148,7 @@ Show the human a summary: commands, baseline, contracts, high-risk paths, safety
 }
 ```
 
+- `version`: the setup version, raised only by this skill. Every full run ends with the current one.
 - A rule matches a command's opening words, and its flags in any order or spelling. A push to the default branch always asks.
 - Rules live in this file, not in `context.md`.
 - `allow`: meant to run unattended in `aidlc loop`; nothing enforces it, so your assistant's own permission prompts still apply. `requireApproval`: ask every time. `deny`: never run.
@@ -158,6 +176,8 @@ Show the human a summary: commands, baseline, contracts, high-risk paths, safety
 - [ ] No secret value appears in any written file or in the conversation.
 - [ ] Every name in `models` came from the human or the assistant's own list.
 - [ ] The human confirmed the summary before the files were written.
+- [ ] `version` is the current setup version.
+- [ ] After `update`: no value changed that the human didn't agree to.
 
 ## Examples / references
 

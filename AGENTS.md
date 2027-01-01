@@ -30,7 +30,7 @@ plugin.json hooks.json package.json   thin per-assistant adapters
 | Skill | Kind | Purpose |
 | --- | --- | --- |
 | `aidlc` | user-invoked | Router: where a work item is, approvals, dropping, next step |
-| `aidlc-onboard` | user-invoked | Config, project context and test baseline |
+| `aidlc-onboard` | user-invoked | Config, project context and test baseline; `update` adds what a newer aidlc brings |
 | `aidlc-spike` | user-invoked | One question on a throwaway branch → `findings.md` |
 | `aidlc-explain` | user-invoked | Explain a project, module or flow, in the conversation |
 | `aidlc-docs` | user-invoked | Write or improve docs, checked against the code |
@@ -45,6 +45,7 @@ plugin.json hooks.json package.json   thin per-assistant adapters
 ## Working on this repo
 
 - Adding or changing a skill: follow `docs/skill-anatomy.md` and `docs/conventions.md`.
+- Changing what `aidlc-onboard` writes or wires: add it to `skills/aidlc-onboard/references/setup-changes.md` and raise the setup version (`docs/versioning.md`).
 - Changing a design decision: update `skills/aidlc-help/references/design.md` in the same PR. Add a new skill to its `guide.md`.
 - Commit messages follow Conventional Commits (`docs/commits.md`); CI checks every commit in a PR with `scripts/check-commits`.
 - Before committing: run `scripts/validate` (static checks) and `node --test scripts/test/*.test.js`.

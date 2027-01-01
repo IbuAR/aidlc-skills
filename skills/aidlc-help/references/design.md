@@ -45,6 +45,9 @@ The current design replaced an earlier, larger one because that flow was slow an
 - **Some skills only a person can start.** Why: not recorded. `aidlc-help` can be started by an assistant, so agents can ask it for context.
 - **No `model` in skill or agent frontmatter.** Why: model names differ between assistants, and the choice belongs to the project.
 - **One version for the whole bundle.** Why: skills ship together.
+- **Each repo's config carries a setup version, separate from the release.** Why: updating aidlc doesn't touch a repo's files, so the repo has to say what it's missing. Most releases don't change the setup, so the number moves only when it does. (`aidlc-onboard`)
+- **A setup that is behind is mentioned, not enforced.** Why: every setup change so far is optional, and stopping would block work in progress. Limit: only `aidlc` checks, not skills run directly. (`aidlc`)
+- **Wiring isn't tracked per assistant.** Why: the config is shared, and per-person state doesn't belong in it. Each update checks the wiring of the assistant it runs in. (`aidlc-onboard`)
 
 ## Safety
 

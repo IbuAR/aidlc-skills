@@ -49,6 +49,14 @@ There are no separate command files. Run a skill by its own name. With the Claud
 for example `/aidlc-skills:aidlc-onboard`. Where this README says `aidlc next`, type `/aidlc-skills:aidlc next`.
 The router and the other skills that only you can start don't run from the plain words.
 
+## Updating
+
+1. Update the plugin with your assistant's plugin manager, or run `npx skills add` again for a skills-only install.
+2. In each onboarded repo, run `aidlc-onboard update` when `aidlc` says the setup is behind. It offers only what's new,
+   such as model choice, shows the diff and keeps your edits. It doesn't re-run the baseline.
+
+Skipping step 2 doesn't stop any work.
+
 ## Quick start
 
 1. **Onboard once per repo.** Run `aidlc-onboard`. It detects your commands, records a test baseline, marks risky
@@ -62,7 +70,7 @@ The router and the other skills that only you can start don't run from the plain
 | Skill | Started by | Does |
 | --- | --- | --- |
 | `aidlc` | you | Where a work item is, approvals, dropping, next step |
-| `aidlc-onboard` | you | Config, project context and test baseline |
+| `aidlc-onboard` | you | Config, project context and test baseline; `update` adds what a newer aidlc brings |
 | `aidlc-spike` | you | Answers one question on a throwaway branch → `findings.md` |
 | `aidlc-explain` | you | Explains a project, module or flow |
 | `aidlc-docs` | you | Writes or improves docs, checked against the code |

@@ -46,6 +46,13 @@ test('a config with models still loads its safety rules', () => {
   assert.equal(decide('ls', root), 'allow');
 });
 
+test('the setup version does not change the verdicts', () => {
+  for (const version of [1, 2]) {
+    const root = repo({ version, commandSafety: { requireApproval: ['make reset'] }, permissions: { deny: ['make ship'] } });
+    assert.deepEqual(['make reset', 'make ship', 'ls'].map((c) => decide(c, root)), ['ask', 'deny', 'allow'], `version ${version}`);
+  }
+});
+
 test('the config is found from a subdirectory', () => {
   const root = makeRepo({ [CONFIG]: '{"permissions":{"deny":["make ship"]}}', 'a/b/x': '' });
   assert.equal(decide('make ship', path.join(root, 'a/b')), 'deny');

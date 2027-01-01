@@ -23,6 +23,7 @@ Answer three questions for the current work item: where am I, what's next, which
 ## Inputs / prerequisites
 
 - `.aidlc/aidlc-config.json`. If it's missing, suggest `aidlc-onboard`, and stop.
+- Its `version`, the setup version. The current setup version is 2; a missing or invalid value counts as 1. Say one line, once per conversation, and carry on without waiting. Lower: `setup is behind (1 → 2): run aidlc-onboard update to add what's new`. Higher: `this repo's setup is newer than your aidlc: update aidlc`. Equal: say nothing.
 - The unfinished work folders in `.aidlc/work/` and their artifacts' frontmatter. A folder is finished when `deploy.md` is `done`, or `spec.md` or `findings.md` is `dropped`. Ignore finished ones, and any `archive/` folder left by an earlier version.
 
 ## Steps
@@ -107,6 +108,7 @@ A one-line status; new work folders and branches; `dropped` statuses. Every arti
 - [ ] Every approval came from the human in this conversation.
 - [ ] Gate checks ran before each phase change.
 - [ ] Loops end with a stated reason.
+- [ ] A setup version that differs was mentioned once, and didn't stop the work.
 
 ## Examples / references
 

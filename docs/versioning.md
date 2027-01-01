@@ -24,6 +24,17 @@ While the version is `0.x`, a minor bump may break compatibility.
 
 Commit types map to bumps (`feat` minor, `fix`/`perf`/`revert` patch, breaking major, or minor while `0.x`); see `docs/commits.md`. Release commits are `chore(release): X.Y.Z`.
 
+## Setup version
+
+`version` in a project's `.aidlc/aidlc-config.json` is separate from the release. It says which setup changes the repo has had, so `aidlc` can tell that a repo is behind and `aidlc-onboard update` can add only what's missing.
+
+When a PR changes what `aidlc-onboard` writes or wires (a config key, a default safety rule, the `## aidlc` block, assistant files):
+
+1. Add the change to `skills/aidlc-onboard/references/setup-changes.md`, under a new `## Version <n>`. If the newest version hasn't been released yet, add it there instead.
+2. For a new version, set the number in the config templates in `skills/aidlc-onboard/SKILL.md` and `docs/conventions.md`, and in `skills/aidlc/SKILL.md`.
+
+`scripts/validate` checks that these agree (`setup-version`). It can't tell that a setup change was made without an entry.
+
 ## Releasing: the release PR
 
 `.github/workflows/release.yml` runs on every push to `main` and does one of two things:

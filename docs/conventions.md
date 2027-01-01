@@ -176,7 +176,7 @@ A work item's `spec.md` carries the delta, or `none` with a reason:
 
 ```json
 {
-  "version": 1,
+  "version": 2,
   "commands": { "install": "", "build": "", "test": "", "testFocused": "", "lint": "", "typecheck": "", "run": "" },
   "loop": { "maxAttempts": 3 },
   "deploy": { "method": "pr", "command": "", "healthCheck": "" },
@@ -188,6 +188,7 @@ A work item's `spec.md` carries the delta, or `none` with a reason:
 }
 ```
 
+- `version` is the setup version: which setup changes a repo has had, not the release number. A missing value counts as 1. `aidlc` mentions a repo that is behind and carries on; `aidlc-onboard update` applies what's missing from its `references/setup-changes.md` and raises the number.
 - `testFocused` uses `{target}`. `run` starts the app in the foreground; skills start it in the background.
 - `deploy.method`: `pr` (open a PR; CI/CD deploys after a human merges) or `command` (run `deploy.command` after explicit approval, and only after the branch is merged or on the human's explicit "deploy from branch", with the reason logged in `deploy.md`). `healthCheck` is a command or URL to confirm the deploy.
 - A rule matches a command's opening words, and its flags in any order or spelling (`git push --force` also matches `git push origin x -f`). `allow`: meant to run unattended; nothing enforces it, so your assistant's own permission prompts still apply. `requireApproval`: ask every time. `deny`: never run. A push to the default branch always asks.

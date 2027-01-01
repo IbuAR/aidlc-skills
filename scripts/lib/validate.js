@@ -6,8 +6,9 @@ import adapters from './rules/adapters.js';
 import vocabulary from './rules/vocabulary.js';
 import versioning from './rules/versioning.js';
 import marketplace from './rules/marketplace.js';
+import setupVersion from './rules/setup-version.js';
 
-export const RULES = [structure, links, adapters, vocabulary, versioning, marketplace];
+export const RULES = [structure, links, adapters, vocabulary, versioning, marketplace, setupVersion];
 
 export function validate(root, opts = {}) {
   const repo = loadRepo(root);

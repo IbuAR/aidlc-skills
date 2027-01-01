@@ -15,7 +15,7 @@ A work item starts with `aidlc new <slug>`. `aidlc` says where it is, `aidlc nex
 | Skill | Started by | Does |
 | --- | --- | --- |
 | `aidlc` | you | Where a work item is, approvals, dropping, next step |
-| `aidlc-onboard` | you | Config, project context and test baseline, once per repo |
+| `aidlc-onboard` | you | Config, project context and test baseline, once per repo; `update` after updating aidlc |
 | `aidlc-spike` | you | One question on a throwaway branch → `findings.md` |
 | `aidlc-explain` | you | Explains the project's code |
 | `aidlc-docs` | you | Writes or improves docs, checked against the code |
@@ -60,6 +60,7 @@ The router, interview, spec, gates and deploy run in the main conversation. Spik
 | --- | --- |
 | Which step comes next; gate conditions | `aidlc` steps 2–3 |
 | Config keys, safety rules, baseline | `aidlc-onboard` |
+| Updating a repo's setup after an aidlc update | `aidlc-onboard` step 9 |
 | `spec.md` format, open questions, decisions, spec changes | `aidlc-spec` |
 | `todo.md` format, slice sizes, checkpoints | `aidlc-plan` |
 | TDD steps, failures and retries, auto mode stops | `aidlc-build` |
@@ -73,3 +74,4 @@ The router, interview, spec, gates and deploy run in the main conversation. Spik
 - How does a fix from a PR comment get built?
 - Why does review run in a separate context?
 - How do I use a different model for review?
+- I updated aidlc. What do I do in my repos?
