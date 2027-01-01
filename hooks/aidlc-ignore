@@ -1,0 +1,7 @@
+#!/usr/bin/env node
+// Claude Code PreToolUse entry. The rules are in checks/aidlc-ignore.js.
+import { run } from './run.js';
+import claude from './adapters/claude.js';
+import { aidlcIgnore } from './checks/aidlc-ignore.js';
+
+await run('aidlc-ignore', claude, [aidlcIgnore]);

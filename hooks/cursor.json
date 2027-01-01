@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "hooks": {
+    "beforeShellExecution": [{ "command": "\"${CURSOR_PLUGIN_ROOT}/hooks/guard\" cursor", "failClosed": true }],
+    "beforeReadFile": [{ "command": "\"${CURSOR_PLUGIN_ROOT}/hooks/guard\" cursor", "failClosed": true }],
+    "preToolUse": [{ "command": "\"${CURSOR_PLUGIN_ROOT}/hooks/guard\" cursor", "matcher": "Write|Grep|Delete", "failClosed": true }]
+  }
+}

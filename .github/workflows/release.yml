@@ -1,0 +1,110 @@
+name: release
+
+# Release PR flow, compatible with a locked main (only the owner and the release app may push or merge).
+#
+# On every push to main:
+#   - if plugin.json's version has no tag yet (the release PR was just merged): tag vX.Y.Z and publish a GitHub Release;
+#   - otherwise: open or update the release PR (branch release/next) from the Conventional Commits since the last tag.
+# Merging the release PR is the release. Every install path (npx skills, Claude Code marketplace, Codex / Copilot
+# plugins) pulls from this repo, so the tag is the release.
+#
+# Needs a GitHub App with Contents + Pull requests read/write, installed on the repo and on the ruleset bypass list.
+# Variable: RELEASE_APP_CLIENT_ID. Secret: RELEASE_APP_PRIVATE_KEY. See docs/versioning.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: "auto (from commits), major, minor, patch, or an explicit x.y.z"
+        required: true
+        default: auto
+
+# Writes use the app token below, so the built-in token only reads.
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    env:
+      BUMP: ${{ inputs.bump || 'auto' }}
+    steps:
+      # A token that is not GITHUB_TOKEN: it can bypass the main ruleset, and PRs it opens still trigger CI.
+      - name: App token
+        id: app
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app.outputs.token }}
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: Git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - name: Is the current version already tagged?
+        id: state
+        run: |
+          version="$(node -p "require('./plugin.json').version")"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if git rev-parse -q --verify "refs/tags/v$version" >/dev/null; then
+            echo "tagged=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "tagged=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Tag and publish the release
+        if: steps.state.outputs.tagged == 'false'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          VERSION: ${{ steps.state.outputs.version }}
+        run: |
+          node scripts/changelog-section "$VERSION" > "$RUNNER_TEMP/notes.md"
+          git tag -a "v$VERSION" -m "v$VERSION"
+          git push origin "v$VERSION"
+          gh release create "v$VERSION" --verify-tag --title "v$VERSION" --notes-file "$RUNNER_TEMP/notes.md"
+      - name: Open or update the release PR
+        if: steps.state.outputs.tagged == 'true'
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+        run: |
+          existing="$(gh pr list --head release/next --state open --json number --jq '.[0].number // empty')"
+          if [ "$BUMP" = "auto" ]; then
+            plan="$(node scripts/next-version)"
+            if [ "$plan" = "none" ]; then
+              echo "No releasable commits since the last tag"
+              if [ -n "$existing" ]; then
+                gh pr close "$existing" --delete-branch --comment "No releasable commits remain since the last tag."
+              fi
+              exit 0
+            fi
+            target="$(echo "$plan" | cut -d' ' -f2)"
+          else
+            target="$BUMP"
+          fi
+          git switch -C release/next
+          node scripts/update-changelog --notes "$RUNNER_TEMP/notes.md"
+          node scripts/set-version "$target"
+          version="$(node -p "require('./plugin.json').version")"
+          git add -u -- '*plugin.json' CHANGELOG.md
+          git commit -m "chore(release): $version"
+          git push --force origin release/next
+          {
+            cat "$RUNNER_TEMP/notes.md"
+            printf '\n---\nMerging this PR tags `v%s` and publishes the GitHub Release.\n' "$version"
+          } > "$RUNNER_TEMP/body.md"
+          if [ -n "$existing" ]; then
+            gh pr edit "$existing" --title "chore(release): $version" --body-file "$RUNNER_TEMP/body.md"
+          else
+            gh pr create --base main --head release/next --title "chore(release): $version" --body-file "$RUNNER_TEMP/body.md"
+          fi

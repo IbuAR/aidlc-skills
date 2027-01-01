@@ -1,0 +1,17 @@
+#!/usr/bin/env node
+// Entry for assistants other than Claude Code: `guard <assistant>` runs both checks on one tool call.
+import { run } from './run.js';
+import antigravity from './adapters/antigravity.js';
+import codex from './adapters/codex.js';
+import copilot from './adapters/copilot.js';
+import cursor from './adapters/cursor.js';
+import { commandSafety } from './checks/command-safety.js';
+import { aidlcIgnore } from './checks/aidlc-ignore.js';
+
+const ADAPTERS = { antigravity, codex, copilot, cursor };
+const adapter = ADAPTERS[process.argv[2]];
+if (adapter) await run('guard', adapter, [commandSafety, aidlcIgnore]);
+else {
+  console.error(`aidlc guard: blocked. Unknown assistant "${process.argv[2]}".`);
+  process.exitCode = 2;
+}

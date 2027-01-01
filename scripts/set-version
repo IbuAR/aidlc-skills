@@ -1,0 +1,66 @@
+#!/usr/bin/env node
+// Set the release version in every manifest, roll CHANGELOG.md, then run the static validation.
+// Usage: scripts/set-version <x.y.z|major|minor|patch> [--dry-run] [--no-validate] [--notes <file>] [--root <dir>]
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseArgs, runCli } from './lib/cli.js';
+import { validate } from './lib/validate.js';
+import { formatFinding } from './lib/links.js';
+import { SOURCE, VERSION_FILES, readVersion, nextVersion, withVersion, rollChangelog, updateLinks, readFileIf } from './lib/version.js';
+
+const USAGE = 'scripts/set-version <x.y.z|major|minor|patch> [--dry-run] [--no-validate] [--notes <file>] [--root <dir>]';
+const { flags, values, positionals: [target], root } = runCli(USAGE, () =>
+  parseArgs(process.argv.slice(2), import.meta.url, { flags: ['--dry-run', '--no-validate'], values: ['--notes'], positionals: [1, 1] }));
+const notesFile = values['--notes'];
+const dry = flags.has('--dry-run');
+
+const die = (msg) => {
+  console.error(`set-version: ${msg}`);
+  process.exit(1);
+};
+
+const sourceText = readFileIf(root, SOURCE);
+if (sourceText === undefined) die(`${SOURCE} not found in ${root}`);
+
+let version;
+try {
+  version = nextVersion(readVersion(sourceText), target);
+} catch (e) {
+  die(e.message);
+}
+
+const writes = [];
+for (const rel of VERSION_FILES) {
+  const text = readFileIf(root, rel);
+  if (text === undefined) continue;
+  const updated = withVersion(text, version);
+  if (updated === undefined) die(`${rel} has no "version" field to update`);
+  writes.push({ rel, text: updated, from: readVersion(text) });
+}
+const changelog = readFileIf(root, 'CHANGELOG.md');
+if (changelog !== undefined) {
+  const date = new Date().toISOString().slice(0, 10);
+  let rolled = rollChangelog(changelog, version, date, notesFile ? fs.readFileSync(notesFile, 'utf8') : '');
+  if (rolled !== changelog) {
+    let repoUrl;
+    try {
+      repoUrl = JSON.parse(sourceText).repository;
+      if (repoUrl && typeof repoUrl === 'object') repoUrl = repoUrl.url;
+    } catch {}
+    rolled = updateLinks(rolled, repoUrl, readVersion(sourceText), version);
+  }
+  if (rolled !== changelog) writes.push({ rel: 'CHANGELOG.md', text: rolled, from: 'Unreleased' });
+}
+
+for (const w of writes) {
+  console.log(`${dry ? 'would update' : 'updated'} ${w.rel}: ${w.from} -> ${version}`);
+  if (!dry) fs.writeFileSync(path.join(root, w.rel), w.text);
+}
+if (dry) process.exit(0);
+
+if (!flags.has('--no-validate')) {
+  const findings = validate(root);
+  for (const f of findings) console.log(formatFinding(f));
+  if (findings.length) die(`${findings.length} validation finding(s) after the bump`);
+  console.log('validate: 0 findings');
+}

@@ -1,0 +1,15 @@
+{
+  "aidlc": {
+    "PreToolUse": [
+      {
+        "matcher": "run_command|read_file|write_file|edit_file|view_file|write_to_file|replace_file_content|multi_replace_file_content|grep_search",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/guard antigravity || echo '{\"decision\":\"deny\",\"reason\":\"aidlc guard could not run. Is node installed?\"}'"
+          }
+        ]
+      }
+    ]
+  }
+}

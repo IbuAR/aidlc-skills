@@ -1,0 +1,7 @@
+#!/usr/bin/env node
+// Claude Code PreToolUse entry. The rules are in checks/command-safety.js.
+import { run } from './run.js';
+import claude from './adapters/claude.js';
+import { commandSafety } from './checks/command-safety.js';
+
+await run('command-safety', claude, [commandSafety]);

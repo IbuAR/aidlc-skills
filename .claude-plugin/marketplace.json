@@ -1,0 +1,16 @@
+{
+  "name": "aidlc-skills",
+  "owner": { "name": "IbuAR" },
+  "metadata": {
+    "description": "Agent Skills for a language-agnostic agentic workflow with human approval gates."
+  },
+  "plugins": [
+    {
+      "name": "aidlc-skills",
+      "source": "./",
+      "description": "Language-agnostic agentic workflow: Spec, Plan, Build, Review, Deploy, with human approval gates and test-first slices.",
+      "category": "workflow",
+      "keywords": ["workflow", "tdd", "code-review", "agent-skills"]
+    }
+  ]
+}

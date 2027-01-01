@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+// Refresh the generated block under "## [Unreleased]" in CHANGELOG.md from Conventional Commits since the last v* tag.
+// Idempotent. Usage: scripts/update-changelog [--since <ref>] [--notes <file>] [--root <dir>]
+//   --notes writes the same notes to a file (used as the GitHub Release body).
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseArgs, runCli } from './lib/cli.js';
+import { lastTag, commitsSince } from './lib/gitlog.js';
+import { renderNotes } from './lib/release.js';
+import { refreshUnreleased, readFileIf } from './lib/version.js';
+
+const USAGE = 'scripts/update-changelog [--since <ref>] [--notes <file>] [--root <dir>]';
+const { values, root } = runCli(USAGE, () => parseArgs(process.argv.slice(2), import.meta.url, { values: ['--since', '--notes'] }));
+const fail = (msg) => {
+  console.error(`update-changelog: ${msg}`);
+  process.exit(2);
+};
+
+const since = values['--since'] ?? lastTag(root);
+if (!since) fail('no v* tag found. Tag the current release first, e.g. git tag v0.1.0');
+let notes;
+try {
+  notes = renderNotes(commitsSince(root, since));
+} catch (e) {
+  fail(e.message);
+}
+if (values['--notes']) fs.writeFileSync(path.resolve(values['--notes']), notes ? `${notes}\n` : '');
+
+const text = readFileIf(root, 'CHANGELOG.md');
+if (text === undefined) fail('CHANGELOG.md not found');
+const next = refreshUnreleased(text, notes);
+if (next === text) {
+  console.log('update-changelog: already up to date');
+} else {
+  fs.writeFileSync(path.join(root, 'CHANGELOG.md'), next);
+  console.log(`update-changelog: refreshed Unreleased from commits since ${since}`);
+}

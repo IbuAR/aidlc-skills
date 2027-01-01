@@ -1,0 +1,11 @@
+{
+  "name": "aidlc-skills",
+  "version": "0.1.0",
+  "description": "Language-agnostic agentic workflow: Spec, Plan, Build, Review, Deploy, with human approval gates and test-first slices.",
+  "author": { "name": "IbuAR" },
+  "license": "MIT",
+  "repository": "https://github.com/IbuAR/aidlc-skills",
+  "skills": "skills/",
+  "agents": "agents/",
+  "hooks": "hooks/copilot.json"
+}

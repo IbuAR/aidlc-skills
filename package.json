@@ -1,0 +1,16 @@
+{
+  "name": "aidlc-skills",
+  "private": true,
+  "type": "module",
+  "description": "The aidlc-skills OpenCode plugin and contributor tooling. `npx skills` copies only skills/.",
+  "main": "./hooks/opencode.js",
+  "exports": { ".": "./hooks/opencode.js" },
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "validate": "node scripts/validate",
+    "set-version": "node scripts/set-version",
+    "test": "node --test scripts/test/*.test.js"
+  }
+}

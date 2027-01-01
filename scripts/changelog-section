@@ -1,0 +1,15 @@
+#!/usr/bin/env node
+// Print the CHANGELOG.md section for a version (used as the GitHub Release body). Exit 1 if missing or empty.
+// Usage: scripts/changelog-section <x.y.z> [--root <dir>]
+import { parseArgs, runCli } from './lib/cli.js';
+import { extractSection, readFileIf } from './lib/version.js';
+
+const USAGE = 'scripts/changelog-section <x.y.z> [--root <dir>]';
+const { positionals: [version], root } = runCli(USAGE, () => parseArgs(process.argv.slice(2), import.meta.url, { positionals: [1, 1] }));
+const text = readFileIf(root, 'CHANGELOG.md');
+const body = text === undefined ? '' : extractSection(text, version);
+if (!body) {
+  console.error(`changelog-section: no entries for ${version} in CHANGELOG.md`);
+  process.exit(1);
+}
+console.log(body);

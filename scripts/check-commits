@@ -1,0 +1,46 @@
+#!/usr/bin/env node
+// Check commit messages against Conventional Commits.
+// Usage: scripts/check-commits <message-file>       (commit-msg hook: pass "$1")
+//        scripts/check-commits --range <a..b>        (CI: every commit in the range)
+//        scripts/check-commits --message "<text>"
+import fs from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { lintCommit } from './lib/commits.js';
+import { parseArgs, runCli } from './lib/cli.js';
+
+const USAGE = 'scripts/check-commits <message-file> | --range <a..b> | --message <text>';
+const { values, positionals } = runCli(USAGE, () =>
+  parseArgs(process.argv.slice(2), import.meta.url, { values: ['--range', '--message'], positionals: [0, 1] }));
+
+const items = []; // { label, message }
+if (values['--range']) {
+  const res = spawnSync('git', ['log', '--format=%H%x1f%B%x1e', values['--range']], { encoding: 'utf8' });
+  if (res.status !== 0) {
+    console.error(`check-commits: git log failed: ${res.stderr.trim()}`);
+    process.exit(2);
+  }
+  for (const rec of res.stdout.split('\x1e').map((r) => r.trim()).filter(Boolean)) {
+    const [sha, ...rest] = rec.split('\x1f');
+    items.push({ label: sha.slice(0, 7), message: rest.join('\x1f') });
+  }
+} else if (values['--message'] !== undefined) {
+  items.push({ label: 'message', message: values['--message'] });
+} else if (positionals[0]) {
+  items.push({ label: positionals[0], message: fs.readFileSync(positionals[0], 'utf8') });
+} else {
+  console.error(`usage: ${USAGE}`);
+  process.exit(2);
+}
+
+let bad = 0;
+for (const { label, message } of items) {
+  for (const p of lintCommit(message)) {
+    console.log(`${label}: ${message.split('\n')[0]}\n  - ${p}`);
+    bad++;
+  }
+}
+if (bad) {
+  console.error(`check-commits: ${bad} problem(s). See docs/commits.md`);
+  process.exit(1);
+}
+console.log(`check-commits: ${items.length} commit message(s) ok`);

@@ -1,0 +1,35 @@
+#!/usr/bin/env node
+// Install the skills into an empty temp directory with `npx skills add --copy`, then check they are self-contained.
+// Writes only inside a temp directory. Usage: scripts/check-install [--source <repo>] [--agent claude-code] [--keep]
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { parseArgs, runCli } from './lib/cli.js';
+import { verifyInstall } from './lib/install-check.js';
+import { listSkills } from './lib/links.js';
+import { formatFinding } from './lib/links.js';
+
+const USAGE = 'scripts/check-install [--source <repo>] [--agent claude-code] [--keep]';
+const { flags, values, root } = runCli(USAGE, () =>
+  parseArgs(process.argv.slice(2), import.meta.url, { flags: ['--keep'], values: ['--source', '--agent'] }));
+const source = path.resolve(values['--source'] ?? root);
+const agent = values['--agent'] ?? 'claude-code';
+
+const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'aidlc-install-'));
+console.log(`Installing ${source} into ${tmp} (agent: ${agent})`);
+const res = spawnSync('npx', ['--yes', 'skills', 'add', source, '--copy', '-a', agent, '-s', '*', '-y'], {
+  cwd: tmp,
+  encoding: 'utf8',
+  env: { ...process.env, DO_NOT_TRACK: '1', DISABLE_TELEMETRY: '1' },
+});
+if (res.status !== 0) {
+  console.error(`npx skills add failed (exit ${res.status}):\n${(res.stdout + res.stderr).slice(-800)}`);
+  process.exit(2);
+}
+const findings = verifyInstall(tmp, { expected: listSkills(source) });
+for (const f of findings) console.log(formatFinding(f));
+if (!flags.has('--keep')) fs.rmSync(tmp, { recursive: true, force: true });
+else console.log(`Kept ${tmp}`);
+if (findings.length) { console.error(`check-install: ${findings.length} finding(s)`); process.exit(1); }
+console.log('check-install: installed skills are self-contained');

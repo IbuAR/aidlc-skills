@@ -1,0 +1,36 @@
+#!/usr/bin/env node
+// Work out the next release from Conventional Commits since the last v* tag.
+// Prints "<bump> <version>" or "none". Exit 2 if there is no tag to compare against.
+// Usage: scripts/next-version [--since <ref>] [--notes <file>] [--root <dir>]
+import fs from 'node:fs';
+import path from 'node:path';
+import { lastTag, commitsSince } from './lib/gitlog.js';
+import { parseArgs, runCli } from './lib/cli.js';
+import { planRelease, renderNotes } from './lib/release.js';
+import { readVersion, readFileIf, SOURCE } from './lib/version.js';
+
+const USAGE = 'scripts/next-version [--since <ref>] [--notes <file>] [--root <dir>]';
+const { values, root } = runCli(USAGE, () => parseArgs(process.argv.slice(2), import.meta.url, { values: ['--since', '--notes'] }));
+const fail = (msg, code = 2) => {
+  console.error(`next-version: ${msg}`);
+  process.exit(code);
+};
+
+let since = values['--since'] ?? lastTag(root);
+if (!since) fail('no v* tag found. Tag the current release first, e.g. git tag v0.1.0');
+let commits;
+try {
+  commits = commitsSince(root, since);
+} catch (e) {
+  fail(e.message);
+}
+
+const current = readVersion(readFileIf(root, SOURCE) ?? '');
+if (!current) fail(`${SOURCE} has no version`);
+const plan = planRelease(commits.map((c) => c.message), current);
+if (!plan) {
+  console.log('none');
+  process.exit(0);
+}
+if (values['--notes']) fs.writeFileSync(path.resolve(values['--notes']), `${renderNotes(commits)}\n`);
+console.log(`${plan.bump} ${plan.version}`);

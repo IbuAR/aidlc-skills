@@ -1,0 +1,10 @@
+{
+  "name": "aidlc-skills",
+  "version": "0.1.0",
+  "description": "Language-agnostic agentic workflow: Spec, Plan, Build, Review, Deploy, with human approval gates and test-first slices.",
+  "author": { "name": "IbuAR" },
+  "homepage": "https://github.com/IbuAR/aidlc-skills",
+  "repository": "https://github.com/IbuAR/aidlc-skills",
+  "license": "MIT",
+  "keywords": ["workflow", "tdd", "code-review", "agent-skills"]
+}
