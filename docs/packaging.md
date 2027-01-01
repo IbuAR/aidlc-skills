@@ -73,6 +73,7 @@ Live in `scripts/`, never shipped inside skills:
 - `set-version` — set the bundle version in every manifest and roll `CHANGELOG.md`, then validate
 - `next-version` — pick the next bump from Conventional Commits since the last `v*` tag
 - `update-changelog` — refresh the generated Unreleased block from commits
+- `changelog-section` — print one version's section of `CHANGELOG.md`, used as the GitHub Release body
 - `check-commits` — lint commit messages (`--range` in CI, a file path for a `commit-msg` hook)
 
 Frontmatter must be valid YAML for strict parsers. `npx skills` skips a skill whose frontmatter fails to parse, so

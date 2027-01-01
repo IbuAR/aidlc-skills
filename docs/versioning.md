@@ -61,7 +61,6 @@ Preview locally: `scripts/next-version` (the bump) and `scripts/update-changelog
    - Bypass list: the **Repository admin** role (the owner) and the release app.
    - Rules: Restrict updates, Restrict deletions, Block force pushes, Require status checks (`checks`).
 4. **Tag ruleset** (New tag ruleset), target `v*`: Restrict creations, updates and deletions, with the same bypass list.
-5. **Baseline.** Nothing else is needed for the first release: on the first push to `main`, if `plugin.json` says `0.1.0` and there is no `v0.1.0` tag, the workflow tags and publishes it.
 
 Without the ruleset, nothing else changes: the app token simply pushes as usual.
 

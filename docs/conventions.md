@@ -1,4 +1,4 @@
-# Conventions (v0.2)
+# Conventions
 
 Single source of truth for formats that more than one skill reads or writes. Skills restate only what they need.
 
@@ -10,11 +10,11 @@ aidlc-spike ─ findings.md ─┼─→ aidlc-spec → aidlc-plan → aidlc-bui
 (direct) ──────────────────┘
 ```
 
-A human approves spec, plan and review, and checkpoints marked `pause: human`. The `aidlc` router shows where a work item is and runs the next step.
+A human approves the spec, plan, review and `deploy.md`, fix slices outside auto mode, and checkpoints marked `pause: human`. The `aidlc` router shows where a work item is and runs the next step.
 
 | Skill | Kind | Writes |
 | --- | --- | --- |
-| aidlc (router) | user-invoked | approvals, `dropped` status |
+| aidlc (router) | user-invoked | new work folders and branches, `dropped` status; the skill that owns a file records its approval |
 | aidlc-interview | model-invoked | nothing (confirmed intent in chat) |
 | aidlc-spike | user-invoked | `findings.md` |
 | aidlc-spec | model-invoked | `spec.md` |

@@ -8,8 +8,43 @@ A language-agnostic agentic workflow framework, shipped as [Agent Skills](https:
 
 **Workflow:** Interview or Spike → Spec → Plan → Build → Review → Deploy.
 
-You approve the spec, the plan and the review. Code is built test-first in small slices, each proved by running it, and
-reviewed in a fresh context. Heavy work runs in subagents, so the main conversation holds only gates and short summaries.
+You approve the spec, the plan, the review and the deploy plan. Code is built test-first in small slices, each proved by
+running it, and reviewed in a fresh context. Heavy work runs in subagents, so the main conversation holds only gates and
+short summaries.
+
+## Why use it
+
+Coding assistants are fast, but they guess at requirements, call work done without running it, and review their own code
+in the context that wrote it. aidlc puts a check at each of those points:
+
+- **Guessed requirements:** you approve a spec, with its open questions settled, before any code is written.
+- **Unproven code:** each new behaviour starts with a failing test, and your build, tests and lint run on every slice.
+- **Self-review:** the review runs in a context that didn't write the code, and blocking findings become fix slices.
+- **Lost context:** state lives in files, so you can stop and pick the work up in a new session.
+
+It suits features and fixes you'd want reviewed before merging. For a throwaway script or a typo, it's more process than
+you need.
+
+## What it looks like
+
+An illustrative example, not a recorded run. You ask where the work is:
+
+```txt
+> aidlc
+2026-12-07-password-reset · build · next: CP1 "Reset flow works end to end" (pause: human)
+T1–T2 done · 0 blocked. Run `aidlc next` to validate CP1.
+```
+
+Once you've checked and approved CP1, `aidlc loop` builds the rest, reviews it, fixes what the review blocks on, and
+stops for you:
+
+```txt
+> aidlc loop
+T3, CP2 ✓ → review round 1: changes-requested (1 Critical, 1 Required) → T4, T5, CP3 ✓
+          → review round 2: approve → stopped at the review gate
+```
+
+`T` is a slice and `CP` is a checkpoint, which validates everything built so far. The loop never approves the review.
 
 ## Install
 
@@ -48,6 +83,15 @@ only from vendor documentation is listed in [`docs/packaging.md`](docs/packaging
 There are no separate command files. Run a skill by its own name. With the Claude Code plugin, add the plugin prefix,
 for example `/aidlc-skills:aidlc-onboard`. Where this README says `aidlc next`, type `/aidlc-skills:aidlc next`.
 The router and the other skills that only you can start don't run from the plain words.
+
+## Don't read the docs, ask
+
+Ask your assistant about aidlc in plain words, or run `aidlc-help`. It answers from the skills you have installed, so the
+answer matches your version, and it names the file it came from. Try:
+
+- Which skill do I start with?
+- Why did `aidlc loop` stop?
+- Why does review run in a separate context?
 
 ## Updating
 
